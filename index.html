@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced Shopping Cart UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="container">
+      <header class="cart-header">
+        <div>
+          <h1>Cart Studio</h1>
+          <p class="header-subtitle">Review your picks before checkout</p>
+        </div>
+        <div class="header-meta">
+          <span class="item-count" id="itemCount">0 items</span>
+          <button class="clear-btn" id="clearCartBtn" type="button">Clear Cart</button>
+        </div>
+      </header>
+
+      <section class="shipping-meter" aria-label="Free shipping progress">
+        <div class="shipping-copy">
+          <span id="shippingStatus">Add items to unlock free shipping</span>
+          <strong id="freeShipTarget">Target: $500.00</strong>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="meterFill"></div>
+        </div>
+      </section>
+
+      <section class="cart-toolbar" aria-label="Cart controls">
+        <input id="searchInput" type="search" placeholder="Search items in cart" autocomplete="off" />
+
+        <div class="custom-select" data-target="sortSelect">
+          <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            Sort: Default
+          </button>
+          <ul class="custom-select-menu" role="listbox" aria-label="Sort cart items">
+            <li data-value="default" role="option">Sort: Default</li>
+            <li data-value="price-asc" role="option">Price: Low to High</li>
+            <li data-value="price-desc" role="option">Price: High to Low</li>
+            <li data-value="name-asc" role="option">Name: A to Z</li>
+          </ul>
+        </div>
+
+        <div class="custom-select" data-target="currencySelect">
+          <button class="custom-select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false">
+            USD
+          </button>
+          <ul class="custom-select-menu" role="listbox" aria-label="Select currency">
+            <li data-value="USD" role="option">USD</li>
+            <li data-value="EUR" role="option">EUR</li>
+            <li data-value="INR" role="option">INR</li>
+          </ul>
+        </div>
+
+        <select id="sortSelect" class="native-select-hidden" aria-hidden="true" tabindex="-1">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name-asc">Name: A to Z</option>
+        </select>
+
+        <select id="currencySelect" class="native-select-hidden" aria-hidden="true" tabindex="-1">
+          <option value="USD">USD</option>
+          <option value="EUR">EUR</option>
+          <option value="INR">INR</option>
+        </select>
+
+        <button class="secondary-btn" id="exportBtn" type="button">Export JSON</button>
+      </section>
+
+      <section class="empty-cart" id="emptyCart" style="display: none">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <p>Your cart is empty</p>
+        <small>Add products to continue shopping.</small>
+      </section>
+
+      <section class="cart-items" id="cartItems" aria-live="polite"></section>
+      <p class="list-empty" id="listEmpty" hidden>No matching items found in your cart.</p>
+
+      <template id="cartItemTemplate">
+        <article class="cart-item" data-id="">
+          <img src="" alt="" />
+          <div class="item-info">
+            <h3></h3>
+            <p class="item-price"></p>
+          </div>
+
+          <div class="quantity-controls" role="group" aria-label="Quantity controls">
+            <button class="qty-btn" data-action="decrease" aria-label="Decrease quantity" type="button">
+              <i class="fa-solid fa-minus"></i>
+            </button>
+            <span class="quantity">1</span>
+            <button class="qty-btn" data-action="increase" aria-label="Increase quantity" type="button">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+
+          <div class="item-total"></div>
+          <button class="remove-btn" aria-label="Remove item" type="button">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </article>
+      </template>
+
+      <section class="cart-summary" id="cartSummary">
+        <form class="promo" id="promoForm">
+          <label for="promoCode">Promo Code</label>
+          <div class="promo-controls">
+            <input id="promoCode" type="text" placeholder="SAVE10 or FREESHIP" autocomplete="off" />
+            <button type="submit">Apply</button>
+          </div>
+          <p id="promoMessage" class="promo-message"></p>
+        </form>
+
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="subtotal">$0.00</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span id="shipping">$0.00</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Tax (8%)</span>
+          <span id="tax">$0.00</span>
+        </div>
+
+        <div class="summary-row discount">
+          <span>Discount</span>
+          <span id="discount">-$0.00</span>
+        </div>
+
+        <div class="summary-row total">
+          <span>Total</span>
+          <span id="total">$0.00</span>
+        </div>
+
+        <button class="checkout-btn" id="checkoutBtn" type="button">Secure Checkout</button>
+      </section>
+
+      <section class="order-note">
+        <label for="orderNote">Order Note</label>
+        <textarea
+          id="orderNote"
+          maxlength="200"
+          placeholder="Any delivery note or gift message..."
+        ></textarea>
+        <small><span id="noteCount">0</span>/200</small>
+      </section>
+
+      <section class="catalog" id="catalog" aria-label="Product catalog">
+        <div class="catalog-head">
+          <h2>Add More Items</h2>
+          <small>Quick add from catalog</small>
+        </div>
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </section>
+
+      <template id="catalogItemTemplate">
+        <article class="catalog-item" data-id="">
+          <img src="" alt="" />
+          <h3></h3>
+          <p class="catalog-price"></p>
+          <button type="button" class="add-btn">Add to Cart</button>
+        </article>
+      </template>
+
+      <aside class="toast" id="toast" aria-live="polite" hidden>
+        <span id="toastMessage"></span>
+        <button id="undoBtn" type="button">Undo</button>
+      </aside>
+    </main>
+  </body>
+</html>
